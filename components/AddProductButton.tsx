@@ -32,14 +32,14 @@ export function AddProductButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full bg-amber-resin px-5 py-2.5 text-xs font-semibold tracking-[0.18em] uppercase text-obsidian transition hover:opacity-90"
+        className="w-full rounded-full bg-amber-resin px-5 py-2.5 text-xs font-semibold tracking-[0.18em] uppercase text-obsidian transition hover:opacity-90 sm:w-auto"
       >
         + Add Product
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-obsidian p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm">
+          <div className="my-auto max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/15 bg-obsidian p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="font-serif text-2xl">Add Product</h2>
               <button
@@ -75,7 +75,7 @@ export function AddProductButton() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs tracking-[0.15em] uppercase text-muted">
                     Price
@@ -112,7 +112,11 @@ export function AddProductButton() {
               </div>
 
               <label className="flex items-center gap-2.5 text-xs text-muted">
-                <input type="checkbox" name="featured" className="accent-amber-resin" />
+                <input
+                  type="checkbox"
+                  name="featured"
+                  className="accent-amber-resin"
+                />
                 Feature on Home page
               </label>
 

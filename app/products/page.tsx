@@ -1,4 +1,3 @@
-// app/products/page.tsx
 import { getProducts } from "@/lib/sanity";
 import { WHATSAPP_NUMBER } from "@/data/site";
 import { AddProductButton } from "@/components/AddProductButton";
@@ -9,25 +8,29 @@ export default async function ProductsPage() {
   const cleanNumber = WHATSAPP_NUMBER.replace(/\D/g, "");
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 md:py-24">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs tracking-[0.28em] uppercase text-amber-resin">
+          <p className="text-[11px] tracking-[0.28em] uppercase text-amber-resin sm:text-xs">
             Collection
           </p>
-          <h1 className="mt-3 font-serif text-4xl md:text-6xl">Products</h1>
+          <h1 className="mt-2 font-serif text-3xl sm:mt-3 sm:text-5xl md:text-6xl">
+            Products
+          </h1>
         </div>
-        <AddProductButton />
+        <div className="w-full sm:w-auto">
+          <AddProductButton />
+        </div>
       </div>
 
       {products.length === 0 ? (
-        <p className="mt-14 text-sm text-muted">
+        <p className="mt-12 text-sm text-muted">
           No pieces published yet. Click{" "}
           <span className="text-ink">+ Add Product</span> to add your first
           piece.
         </p>
       ) : (
-        <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
           {products.map((item) => {
             const itemUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(
               `Hello Resin Axis, I am interested in the ${item.title}.`

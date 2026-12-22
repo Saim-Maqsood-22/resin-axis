@@ -1,27 +1,20 @@
-// components/Footer.tsx
 import Link from "next/link";
-import { WHATSAPP_URL } from "@/data/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 text-xs tracking-[0.16em] uppercase text-muted sm:flex-row">
-        <span>© 2026 Resin Axis</span>
-        <div className="flex gap-6">
-          <Link href="/about" className="hover:text-ink transition-colors">
-            About
-          </Link>
-          <Link href="/products" className="hover:text-ink transition-colors">
+    <footer className="border-t border-white/10 bg-obsidian">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-xs tracking-[0.16em] uppercase text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>© {new Date().getFullYear()} Resin Axis. All rights reserved.</p>
+        <div className="flex flex-wrap gap-6">
+          <Link href="/products" className="transition hover:text-ink">
             Products
           </Link>
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-amber-resin transition-colors"
-          >
+          <Link href="/about" className="transition hover:text-ink">
+            About
+          </Link>
+          <Link href="/contact" className="transition hover:text-ink">
             Contact
-          </a>
+          </Link>
         </div>
       </div>
     </footer>

@@ -29,12 +29,10 @@ export async function addProductAction(formData: FormData) {
   }
 
   try {
-    // 1. Upload image asset to Sanity
     const imageAsset = await writeClient.assets.upload("image", imageFile, {
       filename: imageFile.name,
     });
 
-    // 2. Create & publish the product document
     await writeClient.create({
       _type: "product",
       title,
@@ -51,16 +49,17 @@ export async function addProductAction(formData: FormData) {
       },
     });
 
-    // 3. Immediately update both pages
     revalidatePath("/products");
     revalidatePath("/");
-
     return { success: true };
   } catch (err) {
     console.error(err);
-    return { error: "Failed to save product to Sanity. Check your token and keys." };
+    return {
+      error: "Failed to save product to Sanity. Check your token and keys.",
+    };
   }
 }
+
 export async function updateProductAction(formData: FormData) {
   const passcode = formData.get("passcode")?.toString() ?? "";
   if (passcode !== process.env.STUDIO_PASSCODE) {
@@ -88,7 +87,6 @@ export async function updateProductAction(formData: FormData) {
       featured,
     };
 
-    // Only upload a new image if the client actually chose one
     if (imageFile && imageFile.size > 0) {
       const imageAsset = await writeClient.assets.upload("image", imageFile, {
         filename: imageFile.name,

@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { updateProductAction, deleteProductAction } from "@/app/products/action";
+import {
+  updateProductAction,
+  deleteProductAction,
+} from "@/app/products/action";
 import type { Product } from "@/lib/sanity";
 
 export function ProductActions({ product }: { product: Product }) {
@@ -74,8 +77,8 @@ export function ProductActions({ product }: { product: Product }) {
 
       {/* Edit Modal */}
       {mode === "edit" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-obsidian p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm">
+          <div className="my-auto max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/15 bg-obsidian p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <h2 className="font-serif text-2xl">Edit Product</h2>
               <button
@@ -112,7 +115,7 @@ export function ProductActions({ product }: { product: Product }) {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs tracking-[0.15em] uppercase text-muted">
                     Price
@@ -187,8 +190,8 @@ export function ProductActions({ product }: { product: Product }) {
 
       {/* Delete Confirmation Modal */}
       {mode === "delete" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-obsidian p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm">
+          <div className="my-auto max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-white/15 bg-obsidian p-5 sm:p-6">
             <h2 className="font-serif text-2xl">Remove Product</h2>
             <p className="mt-2 text-sm text-muted">
               This will permanently remove{" "}
