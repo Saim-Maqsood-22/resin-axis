@@ -1,97 +1,104 @@
-// components/StudioAuthButton.tsx
-"use client";
+import { cookies } from "next/headers";
+import { getProducts } from "@/lib/sanity";
+import { WHATSAPP_NUMBER } from "@/data/site";
+import { AddProductButton } from "@/components/AddProductButton";
+import { ProductActions } from "@/components/ProductActions";
+import { StudioAuthButton } from "@/components/StudioAuthButton";
 
-import { useState } from "react";
-import { unlockStudioAction, lockStudioAction } from "@/app/products/action";
+export const dynamic = "force-dynamic";
 
-export function StudioAuthButton({ isAdmin }: { isAdmin: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+export default async function ProductsPage() {
+  const products = await getProducts();
+  const cleanNumber = WHATSAPP_NUMBER.replace(/\D/g, "");
 
-  async function handleUnlock(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    const result = await unlockStudioAction(new FormData(e.currentTarget));
-    setLoading(false);
-
-    if (result?.error) {
-      setError(result.error);
-      return;
-    }
-
-    setOpen(false);
-  }
-
-  if (isAdmin) {
-    return (
-      <form action={lockStudioAction}>
-        <button
-          type="submit"
-          className="text-[11px] tracking-[0.16em] uppercase text-muted transition hover:text-ink"
-        >
-          Lock Studio
-        </button>
-      </form>
-    );
-  }
+  const cookieStore = await cookies();
+  const isAdmin =
+    Boolean(process.env.STUDIO_PASSCODE) &&
+    cookieStore.get("resin_studio_admin")?.value === process.env.STUDIO_PASSCODE;
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          setError(null);
-          setOpen(true);
-        }}
-        className="text-[11px] tracking-[0.16em] uppercase text-muted/60 transition hover:text-ink"
-      >
-        Studio Login
-      </button>
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 md:py-24">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] tracking-[0.28em] uppercase text-amber-resin sm:text-xs">
+            Collection
+          </p>
+          <h1 className="mt-2 font-serif text-3xl sm:mt-3 sm:text-5xl md:text-6xl">
+            Products
+          </h1>
+        </div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm">
-          <div className="my-auto w-full max-w-sm rounded-2xl border border-white/15 bg-obsidian p-6">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <h2 className="font-serif text-2xl">Studio Access</h2>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="text-sm text-muted hover:text-ink"
-              >
-                Close
-              </button>
-            </div>
-
-            <form onSubmit={handleUnlock} className="mt-5 space-y-4 text-sm">
-              <div>
-                <label className="block text-xs tracking-[0.15em] uppercase text-muted">
-                  Studio Passcode
-                </label>
-                <input
-                  name="passcode"
-                  type="password"
-                  required
-                  autoFocus
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-surface px-3.5 py-2.5 text-ink outline-none focus:border-amber-resin"
-                />
-              </div>
-
-              {error && <p className="text-xs text-red-400">{error}</p>}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-full bg-amber-resin py-3 text-xs font-semibold tracking-[0.2em] uppercase text-obsidian transition hover:opacity-90 disabled:opacity-50"
-              >
-                {loading ? "Verifying..." : "Unlock Admin Controls"}
-              </button>
-            </form>
+        {isAdmin && (
+          <div className="flex items-center gap-5">
+            <StudioAuthButton isAdmin={true} />
+            <AddProductButton />
           </div>
+        )}
+      </div>
+
+      {products.length === 0 ? (
+        <p className="mt-12 text-sm text-muted">
+          No pieces published yet.
+          {isAdmin && (
+            <>
+              {" "}
+              Click <span className="text-ink">+ Add Product</span> to add your
+              first piece.
+            </>
+          )}
+        </p>
+      ) : (
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+          {products.map((item) => {
+            const itemUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(
+              `Hello Resin Axis, I am interested in the ${item.title}.`
+            )}`;
+
+            return (
+              <article key={item._id} className="group">
+                <div className="aspect-[4/5] overflow-hidden rounded-xl bg-surface">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                </div>
+
+                <div className="mt-4 border-b border-white/10 pb-4">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h2 className="font-serif text-xl">{item.title}</h2>
+                    <a
+                      href={itemUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 text-xs tracking-[0.14em] uppercase text-amber-resin hover:underline"
+                    >
+                      Inquire
+                    </a>
+                  </div>
+
+                  <p className="mt-1.5 text-xs tracking-[0.12em] uppercase text-muted">
+                    {item.category}
+                    {item.price ? ` · ${item.price}` : ""}
+                  </p>
+
+                  {item.dimensions && (
+                    <p className="mt-1 text-xs text-muted">{item.dimensions}</p>
+                  )}
+
+                  {isAdmin && <ProductActions product={item} />}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
-    </>
+
+      {!isAdmin && (
+        <div className="mt-16 flex justify-end border-t border-white/10 pt-6">
+          <StudioAuthButton isAdmin={false} />
+        </div>
+      )}
+    </div>
   );
 }
