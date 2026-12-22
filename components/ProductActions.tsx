@@ -162,18 +162,6 @@ export function ProductActions({ product }: { product: Product }) {
                 Feature on Home page
               </label>
 
-              <div>
-                <label className="block text-xs tracking-[0.15em] uppercase text-muted">
-                  Studio Passcode *
-                </label>
-                <input
-                  name="passcode"
-                  type="password"
-                  required
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-surface px-3.5 py-2.5 text-ink outline-none focus:border-amber-resin"
-                />
-              </div>
-
               {error && <p className="text-xs text-red-400">{error}</p>}
 
               <button
@@ -199,18 +187,6 @@ export function ProductActions({ product }: { product: Product }) {
             </p>
 
             <form onSubmit={handleDelete} className="mt-5 space-y-4 text-sm">
-              <div>
-                <label className="block text-xs tracking-[0.15em] uppercase text-muted">
-                  Studio Passcode *
-                </label>
-                <input
-                  name="passcode"
-                  type="password"
-                  required
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-surface px-3.5 py-2.5 text-ink outline-none focus:border-amber-resin"
-                />
-              </div>
-
               {error && <p className="text-xs text-red-400">{error}</p>}
 
               <div className="flex gap-3">

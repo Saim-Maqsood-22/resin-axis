@@ -1,7 +1,11 @@
+// app/products/actions.ts
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "next-sanity";
+
+const ADMIN_COOKIE = "resin_studio_admin";
 
 const writeClient = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
@@ -11,10 +15,47 @@ const writeClient = createClient({
   useCdn: false,
 });
 
-export async function addProductAction(formData: FormData) {
+async function isAuthorized(formData?: FormData) {
+  const cookieStore = await cookies();
+  if (
+    Boolean(process.env.STUDIO_PASSCODE) &&
+    cookieStore.get(ADMIN_COOKIE)?.value === process.env.STUDIO_PASSCODE
+  ) {
+    return true;
+  }
+
+  const passcode = formData?.get("passcode")?.toString() ?? "";
+  return Boolean(passcode && passcode === process.env.STUDIO_PASSCODE);
+}
+
+export async function unlockStudioAction(formData: FormData) {
   const passcode = formData.get("passcode")?.toString() ?? "";
-  if (passcode !== process.env.STUDIO_PASSCODE) {
+  if (!passcode || passcode !== process.env.STUDIO_PASSCODE) {
     return { error: "Invalid studio passcode." };
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.set(ADMIN_COOKIE, passcode, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7, // stays unlocked for 7 days
+  });
+
+  revalidatePath("/products");
+  return { success: true };
+}
+
+export async function lockStudioAction(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_COOKIE);
+  revalidatePath("/products");
+}
+
+export async function addProductAction(formData: FormData) {
+  if (!(await isAuthorized(formData))) {
+    return { error: "Unauthorized. Please unlock Studio mode first." };
   }
 
   const title = formData.get("title")?.toString().trim();
@@ -61,9 +102,8 @@ export async function addProductAction(formData: FormData) {
 }
 
 export async function updateProductAction(formData: FormData) {
-  const passcode = formData.get("passcode")?.toString() ?? "";
-  if (passcode !== process.env.STUDIO_PASSCODE) {
-    return { error: "Invalid studio passcode." };
+  if (!(await isAuthorized(formData))) {
+    return { error: "Unauthorized. Please unlock Studio mode first." };
   }
 
   const id = formData.get("id")?.toString();
@@ -109,9 +149,8 @@ export async function updateProductAction(formData: FormData) {
 }
 
 export async function deleteProductAction(formData: FormData) {
-  const passcode = formData.get("passcode")?.toString() ?? "";
-  if (passcode !== process.env.STUDIO_PASSCODE) {
-    return { error: "Invalid studio passcode." };
+  if (!(await isAuthorized(formData))) {
+    return { error: "Unauthorized. Please unlock Studio mode first." };
   }
 
   const id = formData.get("id")?.toString();

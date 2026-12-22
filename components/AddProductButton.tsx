@@ -31,7 +31,10 @@ export function AddProductButton() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
         className="w-full rounded-full bg-amber-resin px-5 py-2.5 text-xs font-semibold tracking-[0.18em] uppercase text-obsidian transition hover:opacity-90 sm:w-auto"
       >
         + Add Product
@@ -119,18 +122,6 @@ export function AddProductButton() {
                 />
                 Feature on Home page
               </label>
-
-              <div>
-                <label className="block text-xs tracking-[0.15em] uppercase text-muted">
-                  Studio Passcode *
-                </label>
-                <input
-                  name="passcode"
-                  type="password"
-                  required
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-surface px-3.5 py-2.5 text-ink outline-none focus:border-amber-resin"
-                />
-              </div>
 
               {error && <p className="text-xs text-red-400">{error}</p>}
 
