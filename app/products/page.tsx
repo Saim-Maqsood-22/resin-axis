@@ -1,11 +1,12 @@
 // app/products/page.tsx
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { getProducts } from "@/lib/sanity";
 import { WHATSAPP_NUMBER } from "@/data/site";
 import { ProductsGrid } from "@/components/ProductsGrid";
 import { StudioAuthButton } from "@/components/StudioAuthButton";
 
-export default async function ProductsPage() {
+async function ProductsContent() {
   const products = await getProducts();
   const cookieStore = await cookies();
   const isAdmin =
@@ -13,7 +14,7 @@ export default async function ProductsPage() {
     cookieStore.get("resin_studio_admin")?.value === process.env.STUDIO_PASSCODE;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 md:py-24">
+    <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] tracking-[0.28em] uppercase text-amber-resin sm:text-xs">
@@ -40,6 +41,30 @@ export default async function ProductsPage() {
           <StudioAuthButton isAdmin={false} />
         </div>
       )}
+    </>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 md:py-24">
+      <Suspense
+        fallback={
+          <div>
+            <p className="text-[11px] tracking-[0.28em] uppercase text-amber-resin sm:text-xs">
+              Collection
+            </p>
+            <h1 className="mt-2 font-serif text-3xl sm:mt-3 sm:text-5xl md:text-6xl">
+              Products
+            </h1>
+            <p className="mt-10 text-xs tracking-[0.2em] uppercase text-muted">
+              Loading collection...
+            </p>
+          </div>
+        }
+      >
+        <ProductsContent />
+      </Suspense>
     </div>
   );
 }
