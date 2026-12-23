@@ -7,11 +7,12 @@ import { ProductsGrid } from "@/components/ProductsGrid";
 import { StudioAuthButton } from "@/components/StudioAuthButton";
 
 async function ProductsContent() {
-  const products = await getProducts();
   const cookieStore = await cookies();
   const isAdmin =
     Boolean(process.env.STUDIO_PASSCODE) &&
     cookieStore.get("resin_studio_admin")?.value === process.env.STUDIO_PASSCODE;
+
+  const products = await getProducts();
 
   return (
     <>
