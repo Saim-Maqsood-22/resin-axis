@@ -16,21 +16,22 @@ const writeClient = createClient({
 });
 
 async function isAuthorized(formData?: FormData) {
+  const passcodeEnv = process.env.STUDIO_PASSCODE;
+  if (!passcodeEnv) return false;
+
   const cookieStore = await cookies();
-  if (
-    Boolean(process.env.STUDIO_PASSCODE) &&
-    cookieStore.get(ADMIN_COOKIE)?.value === process.env.STUDIO_PASSCODE
-  ) {
+  if (cookieStore.get(ADMIN_COOKIE)?.value === passcodeEnv) {
     return true;
   }
 
   const passcode = formData?.get("passcode")?.toString() ?? "";
-  return Boolean(passcode && passcode === process.env.STUDIO_PASSCODE);
+  return Boolean(passcode && passcode === passcodeEnv);
 }
 
 export async function unlockStudioAction(formData: FormData) {
+  const passcodeEnv = process.env.STUDIO_PASSCODE;
   const passcode = formData.get("passcode")?.toString() ?? "";
-  if (!passcode || passcode !== process.env.STUDIO_PASSCODE) {
+  if (!passcodeEnv || !passcode || passcode !== passcodeEnv) {
     return { error: "Invalid studio passcode." };
   }
 
@@ -40,7 +41,7 @@ export async function unlockStudioAction(formData: FormData) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7, // stays unlocked for 7 days
+    maxAge: 60 * 60 * 24 * 7,
   });
 
   revalidatePath("/products");
@@ -74,7 +75,7 @@ export async function addProductAction(formData: FormData) {
       filename: imageFile.name,
     });
 
-    await writeClient.create({
+    const created = await writeClient.create({
       _type: "product",
       title,
       category,
@@ -92,7 +93,7 @@ export async function addProductAction(formData: FormData) {
 
     revalidatePath("/products");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, id: created._id };
   } catch (err) {
     console.error(err);
     return {
@@ -109,8 +110,8 @@ export async function updateProductAction(formData: FormData) {
   const id = formData.get("id")?.toString();
   const title = formData.get("title")?.toString().trim();
   const category = formData.get("category")?.toString().trim();
-  const price = formData.get("price")?.toString().trim() || undefined;
-  const dimensions = formData.get("dimensions")?.toString().trim() || undefined;
+  const priceRaw = formData.get("price")?.toString().trim() ?? "";
+  const dimensionsRaw = formData.get("dimensions")?.toString().trim() ?? "";
   const featured = formData.get("featured") === "on";
   const imageFile = formData.get("image") as File | null;
 
@@ -119,25 +120,40 @@ export async function updateProductAction(formData: FormData) {
   }
 
   try {
-    const patchData: Record<string, unknown> = {
+    const setData: Record<string, unknown> = {
       title,
       category,
-      price,
-      dimensions,
       featured,
     };
+    const unsetFields: string[] = [];
+
+    if (priceRaw) {
+      setData.price = priceRaw;
+    } else {
+      unsetFields.push("price");
+    }
+
+    if (dimensionsRaw) {
+      setData.dimensions = dimensionsRaw;
+    } else {
+      unsetFields.push("dimensions");
+    }
 
     if (imageFile && imageFile.size > 0) {
       const imageAsset = await writeClient.assets.upload("image", imageFile, {
         filename: imageFile.name,
       });
-      patchData.image = {
+      setData.image = {
         _type: "image",
         asset: { _type: "reference", _ref: imageAsset._id },
       };
     }
 
-    await writeClient.patch(id).set(patchData).commit();
+    let patch = writeClient.patch(id).set(setData);
+    if (unsetFields.length > 0) {
+      patch = patch.unset(unsetFields);
+    }
+    await patch.commit();
 
     revalidatePath("/products");
     revalidatePath("/");
@@ -159,7 +175,11 @@ export async function deleteProductAction(formData: FormData) {
   }
 
   try {
-    await writeClient.delete(id);
+    const publishedId = id.replace(/^drafts\./, "");
+    await writeClient.delete(id).catch(() => null);
+    if (publishedId !== id) {
+      await writeClient.delete(publishedId).catch(() => null);
+    }
 
     revalidatePath("/products");
     revalidatePath("/");
