@@ -5,8 +5,6 @@ import { WHATSAPP_NUMBER } from "@/data/site";
 import { ProductsGrid } from "@/components/ProductsGrid";
 import { StudioAuthButton } from "@/components/StudioAuthButton";
 
-export const dynamic = "force-dynamic";
-
 export default async function ProductsPage() {
   const products = await getProducts();
   const cookieStore = await cookies();
